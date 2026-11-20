@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "optix-cli": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "${workspaceFolder}\\tools\\OptixCliMcp\\bin\\Release\\net8.0\\OptixCliMcp.dll"
+      ],
+      "env": {
+        "OPTIX_AGENT_ROOT": "${workspaceFolder}",
+        "OPTIX_MCP_ALLOW_NETWORK": "false",
+        "OPTIX_MCP_ALLOW_SIMULATION": "false"
+      }
+    }
+  }
+}

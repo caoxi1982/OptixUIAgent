@@ -1,0 +1,26 @@
+# Local reference projects remain read-only and are obtained separately.
+/references/*/
+
+# User images, generated projects, exports and validation logs are not public source.
+/screenshots/
+/work/
+/output/
+
+# Local client configuration may contain machine paths or credentials.
+/.vscode/
+/tools/OptixCliMcp/mcp.json
+*.local.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+
+# Build and editor output.
+**/bin/
+**/obj/
+**/publish/
+/.vs/
+*.user
+*.suo
