@@ -2,7 +2,7 @@
 
 ## 公开仓库与本机资料的区别
 
-本目录只发布参考索引和学习笔记，不发布四个参考项目及其 Git 历史，也不发布用户截图。文档中的本地源码链接在用户手动取得相应参考后才可用；公开浏览时请使用本页的官方来源。miniProjectForAI 来自用户，仅在原工作区保留，不提供公开下载。
+本目录只发布参考索引和学习笔记，不发布参考项目及其 Git 历史，也不发布用户截图。文档中的本地源码链接在取得相应参考后才可用；公开浏览时请使用对应来源。miniProjectForAI 来自用户，仅在原工作区保留，不提供公开下载。
 
 首次需要官方离线资料时，由用户在仓库根目录手动执行以下命令。OptixEdge_WizardApp 的本机只读副本已按下列提交取得；公开仓库不包含这些离线项目：
 
@@ -54,6 +54,12 @@ git -C .\references\OptixEdge_WizardApp checkout --detach 3836bd02e6dec4680e5f02
 - 简要索引：[OptixEdge_WizardApp 参考说明](./optixedge-wizardapp-guide.md)。
 
 NetLogic 问题的阅读顺序：先在 NetLogic_CheatSheet 按主题查完整示例和警告；示例不足以说明完整项目集成时，再读 OptixEdge_WizardApp 的相关 NetLogic、关联模型、模块和调用页面。不要因项目体量大而默认全库搜索或照搬配置。
+
+## 用户提供的图表案例：NetZero
+
+- 来源：[caoxi1982/NetZero](https://github.com/caoxi1982/NetZero)，非 Rockwell 官方项目。
+- 本机只读副本：[NetZero](./NetZero/)，参考提交 `271d3457fabba3874e656801b5eb655c9bca1480`，获取日期 2026-11-23；不随本仓库发布。
+- 两条图表数据链路、许可和版本限制见 [图表集成参考](./chart-integration-guide.md)。只作源码观察，未在 Studio 或 Runtime 验证。
 
 ## 按需阅读
 
