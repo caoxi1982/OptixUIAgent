@@ -1,6 +1,6 @@
 # Source Map
 
-## Local cheat sheet repository
+## 1. NetLogic_CheatSheet — first reference for NetLogic problems
 Repository: https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet.git
 离线副本由用户按 [参考资料说明](../../../references/README.md) 手动获取，不随公开仓库发布。
 Provenance, reference commit, topic links and update workflow: [Offline reference guide](../../../references/README.md)
@@ -16,7 +16,15 @@ Use this repo for:
 - Databases, alarms, trends, recipes, reports, and serial port examples
 - Advanced low-level features like node manipulation and OPC/UA observers
 
-## Official Rockwell documentation
+## 2. OptixEdge_WizardApp — complete application context
+
+Official repository: https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp
+Local read-only reference, when available: `references/OptixEdge_WizardApp`
+Pinned commit and version caveats: [OptixEdge_WizardApp reference notes](../../../references/optixedge-wizardapp-guide.md)
+
+Use it only after checking the relevant CheatSheet topic and only when a larger application context is useful. Its README describes an OptixEdge gateway application with OPC UA, MQTT and a web dashboard. Optix compatibility compares the first three version components (Major.Minor.Patch): when they match, the reference can be used even if its fourth build component differs (for example, this project is labeled 1.8.1.21 and the target may be 1.8.1.27). This permits reference use but does not guarantee every API or module is available; verify specific behavior in target-version official docs. Do not transplant its device-specific configuration or treat its code as API documentation. The repository requests no forks or pull requests; keep the local copy read-only and do not republish its source.
+
+## Official Rockwell documentation — API authority
 Root: https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap.html
 
 Use the official docs for:

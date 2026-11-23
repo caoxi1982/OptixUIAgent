@@ -21,6 +21,14 @@
 - 工程必须保留可编辑源码并能在 Studio 中打开，不能仅交付导出运行文件。日志无需零 ERROR/WARNING，但应区分项目错误、环境错误和警告；真实加载/构建失败或关键 UI 不工作必须报告。
 - 查询 MCP 作业最终状态及日志，不能把提交成功、文件存在或进程启动当作完整验证。连接和部署需要用户授权及网络开关；本地运行同样需要先检查工程和显式授权。
 
+## NetLogic 参考顺序
+
+- 需要 NetLogic 解决方案时，**首先检索并阅读 `references/NetLogic_CheatSheet` 中的相关主题、完整代码示例及警告**，再考虑参考 [OptixEdge_WizardApp](./references/OptixEdge_WizardApp/README.md) 的完整工程集成模式。
+- OptixEdge_WizardApp 是面向 OptixEdge 的大型应用参考，不是通用模板。仅在 CheatSheet 示例不足以说明集成背景时按需阅读；不要将其设备、驱动、MQTT、OPC UA、模块依赖或安全设置直接复制到其他项目。
+- 判断 Optix 版本兼容性时比较版本号前三段（Major.Minor.Patch）；前三段一致即可使用该版本的项目作为参考，第四段 Build 不要求相同。例如 1.8.1.21 与 1.8.1.27 可互为参考。前三段不一致时，不默认可复用，须针对相关 API、模块或行为另行核对。
+- 版本前三段一致表示可参考，不保证每个 API、模块或功能在目标安装中都可用。修改前核对用户目标项目的依赖和现有模式；具体 API、属性及行为以目标版本的 Rockwell 官方帮助为准。
+- 使用前记录参考提交版本；不得在参考原件内修改、构建、迁移或运行，适配和验证必须在 `references` 外的独立工作副本完成。
+
 ## 参考项目保护规则
 
 - Treat every reference project or repository under `references` as read-only, including current and future additions and their `.git` metadata.

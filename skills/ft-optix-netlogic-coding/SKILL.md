@@ -29,13 +29,15 @@ Use this skill when writing, reviewing, or suggesting code for FactoryTalk Optix
 - The task involves Optix NetLogic patterns, UI bindings, variables, sessions, OPC UA, alarms, recipes, databases, or runtime/design-time logic.
 
 ## Procedure
-1. Confirm the project is an Optix project by checking its references for `FTOptix.Core.Net` or nearby `FTOptix.*` assemblies.
-2. 涉及完整工程或 UI/NetLogic YAML 时，先检查用户提供且获准使用的工程；没有目标工程时参考官方示例，不假定存在本机私有项目。
-3. Prefer existing project code and the bundled offline cheat sheet repo before inventing a new pattern. Search relevant topics and read complete examples and warnings; do not load the entire repository into context or edit its contents.
-4. Use the official Rockwell documentation for authoritative API behavior, edge cases, and version-specific details.
-5. When suggesting code, keep it aligned with Optix idioms such as `BaseNetLogic`, `ResourceUri`, `Project.Current.Get`, `LogicObject.GetVariable`, `PeriodicTask`, and `ExportMethod`.
-6. When creating a new project outside Studio, also verify the `NetSolution` scaffolding and managed `:Net` dependencies, because CLI-created projects can be incomplete for runtime NetLogic.
-7. If a snippet is low-level, experimental, or version-sensitive, call that out explicitly.
+1. Confirm the target project and Optix version by checking its project declaration and `FTOptix.*` dependencies.
+2. **For a NetLogic problem, first search the relevant topic in the official [NetLogic_CheatSheet](https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet) reference and read its complete example and warnings before designing a solution.** Use the pinned local copy at `references/NetLogic_CheatSheet` when available; do not load the entire repository.
+3. If the CheatSheet does not provide enough end-to-end project context, then consult the official [OptixEdge_WizardApp](https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp), preferably its pinned local read-only copy at `references/OptixEdge_WizardApp`. Treat it as a large OptixEdge-specific application, not a generic template; do not copy device, driver, MQTT, OPC UA, module, or security configuration blindly.
+4. Optix reference compatibility uses the first three version components (Major.Minor.Patch): when these match, the reference project may be used even if the fourth build component differs (for example, 1.8.1.21 and 1.8.1.27). A matching triplet permits reference use; it does not guarantee every API, module, or feature is available.
+5. Keep both reference repositories unchanged. Do not open, build, migrate, or run the reference originals; adapt only in a separate working copy outside `references`.
+6. Inspect the user's target project and dependencies before adapting a pattern. Validate API behavior, attributes, and specific module/feature availability against the target version's official Rockwell documentation; examples are implementation evidence, not the API authority.
+7. When suggesting code, keep it aligned with Optix idioms such as `BaseNetLogic`, `ResourceUri`, `Project.Current.Get`, `LogicObject.GetVariable`, `PeriodicTask`, and `ExportMethod`.
+8. When creating a new project outside Studio, also verify the `NetSolution` scaffolding and managed `:Net` dependencies, because CLI-created projects can be incomplete for runtime NetLogic.
+9. If a snippet is low-level, experimental, or version-sensitive, call that out explicitly.
 
 ## UI generation learnings
 
@@ -61,10 +63,10 @@ For simple static UI, first read the [minimal UI baseline](../../references/mini
 - Keep the memory note short and practical so it stays useful across chats.
 
 ## Reference priorities
-- First: current workspace code and project references
-- Second: 用户明确授权提供的已验证项目或官方 FeaturesDemo2 的只读参考副本
-- Third: [NetLogic_CheatSheet](https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet) 或用户另行取得的离线副本
-- Fourth: official Rockwell documentation
+- For NetLogic solution discovery: **first [NetLogic_CheatSheet](https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet)**; second, when more application context is needed, [OptixEdge_WizardApp](https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp).
+- Before adapting any example: inspect the user's target project and its dependencies; the existing project determines compatibility and local conventions.
+- For authoritative API behavior, supported properties, and version compatibility: official Rockwell documentation takes precedence over examples in either repository.
+- For UI-only work, continue to use the current target project and the [FeaturesDemo2 UI patterns](../../references/features-demo2-ui-patterns.md) as appropriate; the NetLogic source order does not replace UI-specific research.
 
 ## NetLogic YAML rules
 - 使用目标工程的原生 Optix YAML 风格：Name、Type、Children、Id、DataType、Value 等键，避免发明 JSON 风格的替代结构。

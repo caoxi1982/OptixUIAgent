@@ -2,18 +2,20 @@
 
 ## 公开仓库与本机资料的区别
 
-本目录只发布参考索引和学习笔记，不发布三个参考项目及其 Git 历史，也不发布用户截图。文档中的本地源码链接在用户手动取得相应参考后才可用；公开浏览时请使用本页的官方来源。miniProjectForAI 来自用户，仅在原工作区保留，不提供公开下载。
+本目录只发布参考索引和学习笔记，不发布四个参考项目及其 Git 历史，也不发布用户截图。文档中的本地源码链接在用户手动取得相应参考后才可用；公开浏览时请使用本页的官方来源。miniProjectForAI 来自用户，仅在原工作区保留，不提供公开下载。
 
-首次需要官方离线资料时，由用户在仓库根目录手动执行以下命令；AI 不代为执行，也不更新已有参考：
+首次需要官方离线资料时，由用户在仓库根目录手动执行以下命令。OptixEdge_WizardApp 的本机只读副本已按下列提交取得；公开仓库不包含这些离线项目：
 
 ```powershell
 git clone https://github.com/FactoryTalk-Optix/FeaturesDemo2.git .\references\FeaturesDemo2
 git -C .\references\FeaturesDemo2 checkout --detach 5a9bf7ab3a80653df2d20b055c2d9e26db62137a
 git clone https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet.git .\references\NetLogic_CheatSheet
 git -C .\references\NetLogic_CheatSheet checkout --detach 5e65254104bbbc49c1f4f7adde4c6f1e3e2b470f
+git clone https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp.git .\references\OptixEdge_WizardApp
+git -C .\references\OptixEdge_WizardApp checkout --detach 3836bd02e6dec4680e5f02a442e694086a64de6d
 ```
 
-取得后保持只读，保留原始 LICENSE；不要把嵌套仓库添加到本仓库的提交中。仅构建和复用 MCP 工具时无需下载这些项目。
+取得后保持只读，保留原始 LICENSE；不要把嵌套仓库添加到本仓库的提交中。AI 可按用户明确要求取得一个新的官方只读参考克隆，但不得更新、迁移、构建、运行或改写现有参考。仅构建和复用 MCP 工具时无需下载这些项目。
 
 ## 最小 UI 工程：miniProjectForAI
 
@@ -40,6 +42,18 @@ git -C .\references\NetLogic_CheatSheet checkout --detach 5e65254104bbbc49c1f4f7
 - 许可：[MIT LICENSE](./NetLogic_CheatSheet/LICENSE)
 
 完整克隆保留 Git 历史及仓库原文件。以上提交是本次参考基线，不代表最新提交，也不代表目标 Optix 版本兼容；使用时检查本地 HEAD 是否与记录一致。
+
+## OptixEdge_WizardApp：完整应用级 NetLogic 参考
+
+- 官方来源：[FactoryTalk-Optix/OptixEdge_WizardApp](https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp)
+- 本地只读目录：[OptixEdge_WizardApp](./OptixEdge_WizardApp/)
+- 参考提交：`3836bd02e6dec4680e5f02a442e694086a64de6d`；分支 `main`；获取日期 2026-11-23。
+- 仓库 README 标注 WizardApp 1.2.2.29、FTOptix 1.8.1.21；项目声明 ProductVersion 为 1.8。Optix 参考版本按前三段比较，1.8.1.21 与当前工作站 Studio 1.8.1.27 的前三段一致，因此可使用该项目作为参考。
+- 三段一致只表示允许参考，不承诺所有 API、模块或功能都可用；具体行为仍按目标版本官方帮助和工程依赖核对。
+- 仓库包含 MIT LICENSE；采用或分发代码时保留版权和许可声明。README 表示不接受 forks 和 pull requests；本 Agent 只作本地只读参考，不重新发布项目源码。
+- 简要索引：[OptixEdge_WizardApp 参考说明](./optixedge-wizardapp-guide.md)。
+
+NetLogic 问题的阅读顺序：先在 NetLogic_CheatSheet 按主题查完整示例和警告；示例不足以说明完整项目集成时，再读 OptixEdge_WizardApp 的相关 NetLogic、关联模型、模块和调用页面。不要因项目体量大而默认全库搜索或照搬配置。
 
 ## 按需阅读
 
