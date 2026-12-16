@@ -38,9 +38,9 @@
 
 ## 参考项目保护规则
 
-- Treat every reference project or repository under `references` as read-only, including current and future additions and their `.git` metadata.
-- AI agents must not create, edit, delete, rename, format, migrate, repair, update or generate files inside these reference projects.
-- Do not run Git operations that write to a reference repository, including fetch, pull, checkout, merge, reset, clean or commit. Reference updates are performed manually by the user.
+- 用户要求添加参考时，AI 可以将 GitHub 或其他 Git 来源首次克隆到 `references` 下尚不存在的目标目录；克隆前核对来源和目标路径，不覆盖已有目录。克隆失败应报告，不自动清理或修改残留目录。
+- 克隆完成后，`references` 下所有现有和新加入的参考项目及其 `.git` 元数据立即保持只读；AI 不得在其中创建、编辑、删除、重命名、格式化、迁移、修复、更新或生成文件。
+- 克隆完成后，AI 不得执行会写入参考仓库的 Git 操作，包括 fetch、pull、checkout、merge、reset、clean 和 commit；需要切换提交或更新参考时由用户手动操作。AI 可只读查询并记录实际提交。
 - Do not open a reference project directly in Studio, build it, restore dependencies, export or run tooling against it if that can write generated files, caches, migration changes or settings.
 - For development or validation, first copy the required project to a separate working directory outside `references`. Resolve and verify the actual destination path before running any write-capable operation; do not use links that lead back into the reference project.
 - Read, search and copy out reference content as needed. Save learning notes outside the reference project directories; this protection does not prohibit maintaining the agent's reference index or learning documents.

@@ -43,11 +43,11 @@ await joinSession({
         open: ctx => call(async () => {
             const id = ctx.input.designId;
             let entry = instances.get(ctx.instanceId);
-            if (entry && entry.id !== id) throw new CanvasError('instance_in_use', '同一 Canvas 实例不能切换设计 ID；请打开新实例。');
+            if (entry && entry.initialId !== id) throw new CanvasError('instance_in_use', '同一 Canvas 实例不能更换初始设计 ID；请打开新实例。');
             if (!entry) {
-                entry = { id, ready: (async () => {
+                entry = { id, initialId: id, ready: (async () => {
                     await store.loadOrCreate(id);
-                    return startServer(store, id);
+                    return startServer(store, id, error => console.error(error), entry);
                 })() };
                 instances.set(ctx.instanceId, entry);
             }
@@ -57,9 +57,9 @@ await joinSession({
                 if (instances.get(ctx.instanceId) === entry) instances.delete(ctx.instanceId);
                 throw error;
             }
-            const record = await store.read(id);
+            const record = await store.read(entry.id);
             if (!record) throw new CanvasError('not_found', '设计文件不存在。');
-            return { url: running.url, title: 'Optix HMI 设计' };
+            return { url: running.url, title: record.design.title };
         }),
         onClose: async ctx => {
             const entry = instances.get(ctx.instanceId);

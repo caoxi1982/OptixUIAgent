@@ -15,7 +15,7 @@ git clone https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp.git .\referen
 git -C .\references\OptixEdge_WizardApp checkout --detach 3836bd02e6dec4680e5f02a442e694086a64de6d
 ```
 
-取得后保持只读，保留原始 LICENSE；不要把嵌套仓库添加到本仓库的提交中。AI 可按用户明确要求取得一个新的官方只读参考克隆，但不得更新、迁移、构建、运行或改写现有参考。仅构建和复用 MCP 工具时无需下载这些项目。
+用户要求添加参考时，AI 可从 GitHub 或其他 Git 来源首次克隆到尚不存在的目标目录；克隆后立即保持只读，包括 `.git`，不得再由 AI 执行 checkout、更新、迁移、构建、运行或改写。需切换提交时由用户手动操作；克隆失败须报告，不自动清理或修改残留目录。保留原始 LICENSE，不要把嵌套仓库添加到本仓库的提交中。仅构建和复用 MCP 工具时无需下载这些项目。
 
 ## 最小 UI 工程：miniProjectForAI
 
@@ -54,6 +54,14 @@ git -C .\references\OptixEdge_WizardApp checkout --detach 3836bd02e6dec4680e5f02
 - 简要索引：[OptixEdge_WizardApp 参考说明](./optixedge-wizardapp-guide.md)。
 
 NetLogic 问题的阅读顺序：先在 NetLogic_CheatSheet 按主题查完整示例和警告；示例不足以说明完整项目集成时，再读 OptixEdge_WizardApp 的相关 NetLogic、关联模型、模块和调用页面。不要因项目体量大而默认全库搜索或照搬配置。
+
+## RecipeX：配方生命周期示例
+
+- 官方来源：[FactoryTalk-Optix/Optix_Demo_RecipeX](https://github.com/FactoryTalk-Optix/Optix_Demo_RecipeX)；本机只读副本：[Optix_Demo_RecipeX](./Optix_Demo_RecipeX/)。
+- 本地参考提交：`e041abd73945a01482cfc23e5174952147dbdaae`；核对日期 2026-12-15。
+- 项目描述为 RecipeX 模块及类似 21 CFR 配方生命周期的演示；这不等于已验证法规合规。工程声明 `ProductVersion: 1.7`，并依赖 `FTOptix.RecipeX` 1.1、SQLiteStore 和 EventLogger；未确认完整 Studio 版本，与目标版本的 API 和行为须另行核对。
+- 仓库包含 MIT LICENSE；采用或分发时须遵守许可并保留版权声明。官方 README 明确示例不能原样用于生产。
+- 已只读检查本地源码、README 和项目声明，未在 Studio 或 Runtime 加载、运行或验证。参考副本保持只读；开发和验证使用 `references` 外的独立工作副本。
 
 ## 用户提供的图表案例：NetZero
 

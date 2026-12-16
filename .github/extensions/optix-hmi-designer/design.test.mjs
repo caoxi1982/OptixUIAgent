@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm, symlink } from 'node:fs/promises';
 import { get, request } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -65,6 +65,45 @@ test('控件目录支持各类设计占位，拒绝未知类型和非容器子�
     assert.throws(() => validateDesign(design), { code: 'invalid_design' });
 });
 
+test('设计可指定布局权重与 Image 图片，并拒绝非法值和路径', () => {
+    const design = initialDesign();
+    const node = design.root.children[0].children[0];
+    node.weight = 4;
+    node.type = 'Image';
+    node.image = 'overview.bmp';
+    assert.doesNotThrow(() => validateDesign(design));
+    node.weight = 0;
+    assert.throws(() => validateDesign(design), { code: 'invalid_design' });
+    node.weight = 4;
+    node.image = '../secret.png';
+    assert.throws(() => validateDesign(design), { code: 'invalid_design' });
+    node.image = 'overview.bmp';
+    node.type = 'Label';
+    assert.throws(() => validateDesign(design), { code: 'invalid_design' });
+});
+
+test('图片接口只提供当前设计引用的普通图片文件', async t => {
+    const store = await fixture(t);
+    await store.loadOrCreate('demo');
+    const design = initialDesign();
+    const node = design.root.children[0].children[0];
+    node.type = 'Image';
+    node.image = 'overview.bmp';
+    await store.change('demo', 1, 'update', design);
+    const dir = path.join(path.dirname(store.location('demo')), 'demo-assets');
+    await mkdir(dir);
+    await writeFile(path.join(dir, 'overview.bmp'), 'image');
+    await writeFile(path.join(dir, 'private.png'), 'private');
+    const { server, url } = await startServer(store, 'demo');
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const image = await fetch(`${url}image/demo/overview.bmp`);
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get('content-type'), 'image/bmp');
+    assert.equal(await image.text(), 'image');
+    assert.equal((await fetch(`${url}image/demo/private.png`)).status, 404);
+    assert.equal((await fetch(`${url}image/demo/%2e%2e%2fprivate.png`)).status, 400);
+});
+
 test('不同服务实例并发保存同一版本时不能相互覆盖', async t => {
     const first = await fixture(t);
     const second = new DesignStore(first.root);
@@ -117,7 +156,7 @@ test('HTTP 界面只接受同源 JSON 写操作并保留版本冲突', async t =
     t.after(() => new Promise(resolve => server.close(resolve)));
     const origin = new URL(url).origin;
     const post = (body, extra = {}) => fetch(`${origin}/api/update`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, ...extra }, body: JSON.stringify(body)
+        method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, ...extra }, body: JSON.stringify({ fromId: 'demo', ...body })
     });
     assert.equal((await fetch(url)).status, 200);
     assert.equal((await fetch(`${origin}/api/design`)).status, 200);
@@ -126,7 +165,7 @@ test('HTTP 界面只接受同源 JSON 写操作并保留版本冲突', async t =
     assert.equal((await post({ revision: 1, design: initialDesign() })).status, 200);
     const design = initialDesign();
     design.title = '设备';
-    const bytes = Buffer.from(JSON.stringify({ revision: 2, design }));
+    const bytes = Buffer.from(JSON.stringify({ fromId: 'demo', revision: 2, design }));
     const split = bytes.indexOf(Buffer.from('设备')) + 1;
     const splitResult = await new Promise((resolve, reject) => {
         const req = request(`${origin}/api/update`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin } }, response => {
@@ -135,6 +174,7 @@ test('HTTP 界面只接受同源 JSON 写操作并保留版本冲突', async t =
             response.on('data', chunk => { body += chunk; });
             response.on('end', () => resolve({ status: response.statusCode, body: JSON.parse(body) }));
         });
+
         req.on('error', reject);
         req.write(bytes.subarray(0, split));
         setTimeout(() => req.end(bytes.subarray(split)), 20);
@@ -151,4 +191,40 @@ test('HTTP 界面只接受同源 JSON 写操作并保留版本冲突', async t =
         }).on('error', reject);
     });
     assert.equal(badHost, 403);
+});
+
+test('画面导航仅允许已配置的按钮、现存目标和当前版本，切换后不会误写其他设计', async t => {
+    const store = await fixture(t);
+    await store.loadOrCreate('first');
+    await store.loadOrCreate('second');
+    const design = initialDesign();
+    const button = design.root.children[0].children[0];
+    button.type = 'Button';
+    button.targetDesignId = 'second';
+    await store.change('first', 1, 'update', design);
+    const state = { id: 'first' };
+    const { server, url } = await startServer(store, 'first', () => {}, state);
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const origin = new URL(url).origin;
+    const post = (route, body) => fetch(`${origin}/api/${route}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(body)
+    });
+    assert.equal((await post('navigate', { fromId: 'first', revision: 1, nodeId: button.id })).status, 400);
+    assert.equal((await post('navigate', { fromId: 'first', revision: 2, nodeId: 'Main' })).status, 400);
+    const result = await post('navigate', { fromId: 'first', revision: 2, nodeId: button.id });
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).id, 'second');
+    assert.equal((await (await fetch(`${origin}/api/design`)).json()).id, 'second');
+    assert.equal((await post('update', { fromId: 'first', revision: 1, design })).status, 400);
+    assert.equal((await store.read('second')).revision, 1);
+    button.targetDesignId = 'missing';
+    await store.change('first', 2, 'update', design);
+    state.id = 'first';
+    assert.equal((await post('navigate', { fromId: 'first', revision: 3, nodeId: button.id })).status, 400);
+    assert.equal(state.id, 'first');
+    button.targetDesignId = '../invalid';
+    assert.throws(() => validateDesign(design), { code: 'invalid_design' });
+    button.type = 'Label';
+    button.targetDesignId = 'second';
+    assert.throws(() => validateDesign(design), { code: 'invalid_design' });
 });

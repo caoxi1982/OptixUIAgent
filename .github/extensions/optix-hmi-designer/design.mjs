@@ -30,7 +30,7 @@ export function validateDesign(design) {
     let count = 0;
     const ids = new Set();
     function check(node, depth) {
-        fields(node, ['id', 'type', 'text', 'binding', 'interaction', 'color', 'background', 'gap', 'columns', 'children'], '控件');
+        fields(node, ['id', 'type', 'text', 'binding', 'interaction', 'color', 'background', 'gap', 'columns', 'children', 'weight', 'image', 'targetDesignId'], '控件');
         if (++count > 200 || depth > 12) fail('设计最多包含 200 个控件、12 层嵌套。');
         text(node.id, '控件 ID', 60);
         if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(node.id) || ids.has(node.id)) fail('控件 ID 必须唯一，且以英文字母开头。');
@@ -41,6 +41,13 @@ export function validateDesign(design) {
         for (const key of ['color', 'background']) if (!/^#[0-9a-f]{6}$/i.test(node[key])) fail(`${node.id}.${key}必须是 #RRGGBB。`);
         integer(node.gap, `${node.id}.gap`, 0, 100);
         integer(node.columns, `${node.id}.columns`, 1, 12);
+        if (node.weight !== undefined) integer(node.weight, `${node.id}.weight`, 1, 1000);
+        if (node.image !== undefined && (node.type !== 'Image' || typeof node.image !== 'string'
+            || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,80}\.(png|jpe?g|bmp|webp)$/i.test(node.image)))
+            fail(`${node.id}.image 必须是 Image 控件的安全图片文件名。`);
+        if (node.targetDesignId !== undefined && (node.type !== 'Button' || typeof node.targetDesignId !== 'string'
+            || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(node.targetDesignId)))
+            fail(`${node.id}.targetDesignId 必须是 Button 的有效设计 ID。`);
         if (!Array.isArray(node.children)) fail(`${node.id}.children 必须是数组。`);
         if (!control.container && node.children.length) fail(`${node.id}不是容器，不能包含子控件。`);
         for (const child of node.children) check(child, depth + 1);

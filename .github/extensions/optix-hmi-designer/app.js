@@ -6,12 +6,13 @@ const validation = document.querySelector('#validation');
 const catalogStatus = document.querySelector('#catalog-status');
 const catalogView = document.querySelector('#catalog');
 const catalogSearch = document.querySelector('#catalog-search');
-const basicPreview = new Set(['ScaleLayout', 'RowLayout', 'ColumnLayout', 'GridLayout', 'Panel', 'Label', 'Button', 'TextBox']);
+const basicPreview = new Set(['ScaleLayout', 'RowLayout', 'ColumnLayout', 'GridLayout', 'Panel', 'Label', 'Button', 'TextBox', 'NavigationPanel']);
 let catalog;
 let controls;
 let current;
 let dirty = false;
 let editVersion = 0;
+let busy = false;
 
 function scalePreview() {
     const page = preview.firstElementChild;
@@ -24,13 +25,18 @@ function scalePreview() {
 
 function nodeElement(node) {
     const control = controls.get(node.type);
-    const element = document.createElement('div');
+    const element = document.createElement(node.type === 'Button' && node.targetDesignId ? 'button' : 'div');
+    if (node.type === 'Button' && node.targetDesignId) {
+        element.type = 'button';
+        element.addEventListener('click', () => navigate(node.id));
+    }
     element.className = 'node';
     element.style.color = node.color;
     element.style.backgroundColor = node.background;
     element.title = `${node.id} · ${node.type} · 绑定：${node.binding || '待确认'} · 交互：${node.interaction || '待确认'}`;
     if (control.container) {
         element.classList.add('container');
+        if (node.children.some(child => child.weight !== undefined)) element.classList.add('weighted');
         if (!basicPreview.has(node.type)) {
             element.classList.add('placeholder');
             const caption = document.createElement('span');
@@ -38,15 +44,35 @@ function nodeElement(node) {
             element.append(caption);
         }
         if (node.type === 'RowLayout') element.classList.add('row');
+        if (node.type === 'NavigationPanel') element.classList.add('navigation');
         if (node.type === 'GridLayout') {
             element.classList.add('grid');
             element.style.gridTemplateColumns = `repeat(${node.columns}, minmax(0, 1fr))`;
         }
         element.style.gap = `${node.gap}px`;
-        for (const child of node.children) element.append(nodeElement(child));
+        const weighted = node.type !== 'GridLayout' && node.children.some(child => child.weight !== undefined);
+        const totalWeight = node.children.reduce((sum, child) => sum + (child.weight ?? 1), 0);
+        for (const child of node.children) {
+            const childElement = nodeElement(child);
+            if (weighted) {
+                const fraction = (child.weight ?? 1) / totalWeight;
+                childElement.style.flex = `0 0 calc((100% - ${node.gap * (node.children.length - 1)}px) * ${fraction})`;
+            }
+            element.append(childElement);
+        }
     } else {
         element.classList.add('leaf');
-        if (basicPreview.has(node.type)) {
+        if (node.type === 'Image' && node.image) {
+            const image = document.createElement('img');
+            image.src = `/image/${encodeURIComponent(current.id)}/${encodeURIComponent(node.image)}`;
+            image.alt = node.text || '图片';
+            image.addEventListener('error', () => {
+                element.textContent = `图片加载失败：${node.image}`;
+                element.classList.add('placeholder');
+            });
+            element.classList.add('image');
+            element.append(image);
+        } else if (basicPreview.has(node.type)) {
             element.textContent = node.text || (node.type === 'TextBox' ? '输入框' : node.type);
         } else {
             element.classList.add('placeholder');
@@ -92,7 +118,7 @@ function render(record) {
     page.classList.add('page');
     preview.replaceChildren(page);
     scalePreview();
-    status.textContent = `设计 ${record.id} · 版本 ${record.revision} · ${record.approval ? '已确认' : '待确认'}`;
+    status.textContent = `设计 ${record.design.title} · 版本 ${record.revision} · ${record.approval ? '已确认' : '待确认'}`;
     validation.textContent = record.validation ? `实际验证记录：${record.validation.summary}` : '尚无 Studio / Runtime 验证记录。';
 }
 async function request(url, options) {
@@ -102,10 +128,11 @@ async function request(url, options) {
     return data;
 }
 async function refresh(force = false) {
+    if (busy) return;
     const startingEditVersion = editVersion;
     try {
         const record = await request('/api/design');
-        if (editVersion !== startingEditVersion) return;
+        if (busy || editVersion !== startingEditVersion) return;
         if (dirty && !force) {
             if (record.revision !== current?.revision) status.textContent = '其他操作已更新设计；请先复制未保存内容，再重新读取。';
             return;
@@ -115,16 +142,25 @@ async function refresh(force = false) {
     } catch (error) { status.textContent = `读取失败：${error.message}`; }
 }
 async function change(path, body) {
+    if (busy) return;
+    busy = true;
+    editVersion++;
     editor.disabled = true;
     for (const button of document.querySelectorAll('button')) button.disabled = true;
     try {
-        const record = await request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const record = await request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, fromId: current.id }) });
         render(record);
     } catch (error) { status.textContent = `操作失败：${error.message}`; }
     finally {
+        busy = false;
         editor.disabled = false;
         for (const button of document.querySelectorAll('button')) button.disabled = false;
     }
+}
+async function navigate(nodeId) {
+    if (!current || busy) return;
+    if (dirty && !window.confirm('切换画面会丢弃未保存的编辑，继续吗？')) return;
+    await change('/api/navigate', { revision: current.revision, fromId: current.id, nodeId });
 }
 editor.addEventListener('input', () => { editVersion++; dirty = true; status.textContent = `设计 ${current?.id || ''} · 有未保存修改`; });
 document.querySelector('#save').addEventListener('click', () => {

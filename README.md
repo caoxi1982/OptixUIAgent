@@ -1,6 +1,12 @@
 # FactoryTalk Optix UI 辅助 Agent
 
-本文件夹是 Optix UI 辅助 Agent 的资料与开发工作区，整合了两个现有技能的完整副本，并提供 HMI 设计 Canvas 和独立 .NET MCP 工具。自动将设计转换为 Optix 工程的生成器尚未实现。
+本文件夹是 Optix UI 辅助 Agent 的资料与开发工作区，整合了两个现有技能的完整副本，提供 ME 到 Optix 迁移技能、HMI 设计 Canvas 和独立 .NET MCP 工具。自动将设计转换为 Optix 工程的生成器尚未实现。
+
+## 在当前 VS Code 工作区使用
+
+工作区自定义 Agent 定义在 [OptixUIAgent.agent.md](./.github/agents/OptixUIAgent.agent.md)。以本仓库根目录打开 VS Code，使用 Copilot harness，在 Agent 下拉菜单中选择 **OptixUIAgent**。若未显示，打开 **Chat: Open Customizations** 的 Agents 页检查工作区发现情况和诊断，再重新选择或新建会话；文件创建不代表当前会话已经切换 Agent。
+
+该入口按需读取仓库内的规则、技能指南和独立参考文档，不修改用户级 Agent 或其他工作区。Canvas 和 MCP 的接入仍分别遵循下文说明；Agent 文件不自动安装 Optix、注册 MCP 或开启运行授权。
 
 ## HMI 设计 Canvas
 
@@ -45,13 +51,19 @@ Canvas 提供依据本机 1.8.1.27 官方帮助整理的五类控件目录和搜
 
 两个目录以原技能的完整副本为基础，并调整了离线仓库引用，不会随原技能自动更新；用户级原技能未修改。其他本机项目路径是参考位置，使用前需确认存在且适用于目标项目。复制到此处不等于将技能注册到 Copilot。
 
+## ME 到 Optix 迁移技能
+
+[FT View ME 到 Optix](./.github/skills/ft-view-me-to-optix/SKILL.md) 是仓库级技能，整理资料要求、控件与行为映射、导航、动画、配方、权限和验收的通用思路；单一项目的问题和数据不作为通用规则。技能目录采用工作区技能发现位置，是否可用取决于客户端支持与发现配置；可通过 **Chat: Open Customizations** 检查，不能仅凭文件存在声称已加载。工作区 OptixUIAgent 也按需读取该指南。
+
+技能经验的适用范围及用户确认状态记录在技能内；后续按实际来源、版本、测试和用户确认持续迭代。
+
 ## NetLogic 参考顺序
 
 需要 NetLogic 解决问题时，先查 [NetLogic_CheatSheet](https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet) 的相关完整示例和警告；示例不足以说明完整项目集成，再按需参考 [OptixEdge_WizardApp](https://github.com/FactoryTalk-Optix/OptixEdge_WizardApp)。后者已在本机 `references` 中固定提交并保持只读；其 OptixEdge 设备配置不是通用模板。具体版本/API 仍须以目标工程和 Rockwell 官方帮助核对。来源、提交和注意事项见 [离线参考索引](./references/README.md)。
 
 ## 完整离线参考
 
-**只读限制：AI 不得修改 `references` 中任何参考项目或仓库（包括 `.git`），也不得在原项目内执行更新、迁移、构建或产生文件的工具操作。开发和 Studio 验证必须先复制到 `references` 之外的独立工作目录；参考项目的更新仅由用户手动完成。** 详细规则见 [AGENTS.md](./AGENTS.md)。此限制是 Agent 行为规则，不是操作系统文件权限锁定。
+**只读限制：用户要求添加参考时，AI 可首次克隆 Git 仓库到 `references` 下不存在的目录；克隆完成后不得修改参考项目或仓库（包括 `.git`），也不得在原项目内执行更新、迁移、构建或产生文件的工具操作。开发和 Studio 验证必须先复制到 `references` 之外的独立工作目录；参考项目的更新和提交切换仅由用户手动完成。** 详细规则见 [AGENTS.md](./AGENTS.md)。此限制是 Agent 行为规则，不是操作系统文件权限锁定。
 
 miniProjectForAI 是用户在本机提供的最小静态 UI 工程，未公开发布，适合作为简单 UI 的结构参考。[最小 UI 基线](./references/mini-project-ui-baseline.md) 对照源码和设计/运行截图，记录控件居中与文字居中的区别；不代表 Agent 已独立运行验证。
 
