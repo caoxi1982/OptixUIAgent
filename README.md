@@ -6,21 +6,21 @@
 
 工作区自定义 Agent 定义在 [OptixUIAgent.agent.md](./.github/agents/OptixUIAgent.agent.md)。以本仓库根目录打开 VS Code，使用 Copilot harness，在 Agent 下拉菜单中选择 **OptixUIAgent**。若未显示，打开 **Chat: Open Customizations** 的 Agents 页检查工作区发现情况和诊断，再重新选择或新建会话；文件创建不代表当前会话已经切换 Agent。
 
-该入口按需读取仓库内的规则、技能指南和独立参考文档，不修改用户级 Agent 或其他工作区。Canvas 和 MCP 的接入仍分别遵循下文说明；Agent 文件不自动安装 Optix、注册 MCP 或开启运行授权。
+该入口按需读取仓库内的规则、技能指南和独立参考文档，不修改用户级 Agent 或其他工作区。Agent 不使用 HMI Canvas，而是直接在工作工程中实现页面和导航；Agent 文件不自动安装 Optix、注册 MCP 或开启运行授权。
 
 ## HMI 设计 Canvas
 
-[Optix HMI 设计 Canvas](./.github/extensions/optix-hmi-designer/README.md) 支持 Agent 与用户编辑结构化设计、查看等比例概念预览和确认版本。设计稿存于 `work/hmi-designs`，默认不纳入 Git。Canvas 本身不生成 Optix YAML，不运行绑定或交互，也不会自动调用 MCP；Studio 和 Runtime 验证仍由 Agent 按需调用下述工具并记录真实结果。
+[Optix HMI 设计 Canvas](./.github/extensions/optix-hmi-designer/README.md) 作为独立扩展保留，但不再用于本 Agent 的工作流程。已有设计稿存于 `work/hmi-designs`，默认不纳入 Git；Canvas 本身不生成 Optix YAML，不运行绑定或设备交互，也不会自动调用 MCP。
 
-Canvas 提供依据本机 1.8.1.27 官方帮助整理的五类控件目录和搜索；复杂控件以示意占位显示，Agent 可通过 `get_catalog` 查用途与帮助主题。目标项目版本、实际控件类型和功能仍须另行核对；用户提供的 1.00 在线页面目前无法访问，未声称覆盖该版本。
+Canvas 的五类控件目录依据本机 1.8.1.27 官方帮助整理，不替代目标项目版本的控件类型和功能核对。
 
 ## Optix 模板库
 
-创建画面时优先检查目标工程、用户自定义库和目标版本官方库，按需选用工业图形、报警、登录、用户管理、文件选择及其他模板，不保证所有版本均有相同条目。本机已找到 Studio 1.8.1.27 的官方库及 Windows Documents 下的用户库。库的定位、版本与依赖检查、Studio 导入和安全边界见 [Optix 库查找与复用](./references/optix-library-guide.md)。Canvas 只能标注拟用组件，不能自动导入或运行库模板。
+创建画面时优先检查目标工程、用户自定义库和目标版本官方库，按需选用工业图形、报警、登录、用户管理、文件选择及其他模板，不保证所有版本均有相同条目。本机已找到 Studio 1.8.1.27 的官方库及 Windows Documents 下的用户库。库的定位、版本与依赖检查、Studio 导入和安全边界见 [Optix 库查找与复用](./references/optix-library-guide.md)。
 
 ## 图表集成
 
-[图表集成参考](./references/chart-integration-guide.md) 分别记录原生 Chart 使用项目模型，以及 WebBrowser 加载 ECharts HTML 的两条链路，附用户提供的 NetZero 源码入口与兼容性、安全和许可边界。NetZero 仅作只读源码参考，尚未运行验证；Canvas 也不会执行图表数据交互。
+[图表集成参考](./references/chart-integration-guide.md) 分别记录原生 Chart 使用项目模型，以及 WebBrowser 加载 ECharts HTML 的两条链路，附用户提供的 NetZero 源码入口与兼容性、安全和许可边界。NetZero 仅作只读源码参考，尚未运行验证。
 
 ## 独立工具
 
